@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBD to my Academic Weapon!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e3f2fd; /* Soft Blue */
+            --matcha-green: #89a45e;
+            --blue-dark: #1976d2;
+            --text-gray: #555;
+        }
+
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Prompt', sans-serif; background-color: var(--bg-color); color: #333; }
+        .page { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; width: 100%; position: absolute; transition: 0.5s; text-align: center; padding: 20px; box-sizing: border-box; }
+        .hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+
+        .btn-outline { background: white; border: 1.5px solid var(--blue-dark); padding: 10px 25px; border-radius: 20px; cursor: pointer; font-family: 'Prompt'; font-size: 0.9rem; margin: 10px; transition: 0.3s; color: var(--blue-dark); }
+        .btn-blue { background: var(--blue-dark); color: white; border: none; padding: 12px 50px; border-radius: 25px; cursor: pointer; font-size: 1rem; margin-top: 30px; font-family: 'Prompt'; box-shadow: 0 4px 10px rgba(25, 118, 210, 0.2); }
+        
+        input { padding: 12px; width: 220px; border-radius: 10px; border: 1px solid #bbdefb; text-align: center; font-size: 1.1rem; margin-bottom: 20px; outline: none; }
+
+        .welcome-title { font-size: 2.2rem; font-weight: 600; margin: 10px 0; color: var(--blue-dark); }
+        .welcome-subtitle { color: var(--matcha-green); font-size: 1.2rem; font-weight: 600; line-height: 1.4; margin-bottom: 25px; }
+        
+        #speech-bubble { background: #fff; padding: 10px 15px; border-radius: 15px; font-size: 0.85rem; position: absolute; top: 10%; border: 1px solid #bbdefb; display: none; z-index: 100; color: var(--blue-dark); font-weight: 600; }
+        
+        /* Cake & Interaction */
+        .cake-wrapper { position: relative; width: 260px; height: 260px; margin: 0 auto; cursor: crosshair; }
+        .candle { position: absolute; width: 8px; height: 40px; background: var(--matcha-green); border-radius: 4px; pointer-events: none; }
+        .flame {
+            position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) scale(0);
+            width: 20px; height: 30px; background: radial-gradient(#ffeb3b, #ff9800);
+            border-radius: 50% 50% 20% 20%; transition: 0.4s; cursor: pointer; pointer-events: auto;
+        }
+        .flame.active { transform: translateX(-50%) scale(1); animation: flicker 0.1s infinite alternate; }
+        @keyframes flicker { to { transform: translateX(-50%) scale(1.1); } }
+
+        /* Train */
+        .train-container { position: relative; width: 100%; height: 120px; overflow: visible; margin-top: 30px; }
+        .train-track { position: absolute; font-size: 50px; white-space: nowrap; right: -300px; }
+        .running .train-track { animation: trainMoveLeft 5s linear forwards; }
+        @keyframes trainMoveLeft { 0% { right: -300px; } 100% { right: 120%; } }
+
+        /* Final Card */
+        .wish-box { font-family: 'Comfortaa', cursive; background: rgba(255,255,255,0.9); padding: 30px; border-radius: 25px; max-width: 400px; border: 2px solid #bbdefb; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .floating-emoji { position: absolute; bottom: -50px; font-size: 24px; animation: floatUp 4s linear forwards; }
+        @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-110vh); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+    <div id="speech-bubble"></div>
+
+    <!-- Page 1: Surprise -->
+    <div id="page-surprise" class="page">
+        <h2 style="font-weight: 600;">Wait... I have something for you 🎁</h2>
+        <div style="display: flex;">
+            <button class="btn-outline" onclick="nextPage('page-welcome')">What is it? ✨</button>
+            <button class="btn-outline" id="no-btn" onmouseover="moveNoBtn()">I'm studying</button>
+        </div>
+    </div>
+
+    <!-- Page 2: Welcome -->
+    <div id="page-welcome" class="page hidden">
+        <p style="font-size: 2.5rem; margin: 0;">🍵📚</p>
+        <h1 class="welcome-title">Happy Birthday!</h1>
+        <div class="welcome-subtitle">To the girl who excels at everything<br>(Especially drinking Matcha)</div>
+        <div style="color: var(--text-gray); font-size: 0.85rem; line-height: 1.6; max-width: 320px;">
+            Stop reading for a second and look here.<br>
+            You're officially 20! Let's celebrate!
+        </div>
+        <button class="btn-blue" onclick="nextPage('page-verify')">Enter</button>
+    </div>
+
+    <!-- Page 3: Verify -->
+    <div id="page-verify" class="page hidden">
+        <h2>Identity Check! 📝</h2>
+        <p>What year did this genius enter the world?</p>
+        <input type="number" id="input-year" placeholder="YYYY">
+        <button class="btn-outline" onclick="checkYear()">Verify</button>
+        <p id="error-msg" style="color: #d15a5a; font-size: 0.9rem; margin-top: 10px;"></p>
+    </div>
+
+    <!-- Page 4: Cake -->
+    <div id="page-cake" class="page hidden">
+        <h3 id="instr-text">📍 Place the candles on your Matcha cake!</h3>
+        <div class="cake-wrapper" id="cake-container" onclick="addCandle(event)">
+            <!-- Simple Matcha Cake SVG -->
+            <svg viewBox="0 0 200 200" style="width:100%; height:100%;">
+                <rect x="40" y="120" width="120" height="60" rx="10" fill="#89a45e" />
+                <rect x="40" y="110" width="120" height="15" rx="5" fill="#f5f5f5" />
+                <path d="M40 125 Q 100 135 160 125" stroke="#6d824a" stroke-width="2" fill="none" />
+            </svg>
+        </div>
+        <button id="btn-light" class="btn-outline" style="display:none;" onclick="startLighting()">Ready to Blow!</button>
+    </div>
+
+    <!-- Page 5: Loading -->
+    <div id="page-loading" class="page hidden">
+        <p style="color: #888;">Bringing the books and tea...</p>
+        <div class="train-container">
+            <div class="train-track">🚂 🚃 🚃 🚃</div>
+        </div>
+    </div>
+
+    <!-- Page 6: Final -->
+    <div id="page-final" class="page hidden">
+        <div id="emoji-container"></div>
+        <div class="wish-box">
+            <p style="font-size: 1.2rem; color: var(--blue-dark); margin-top:0;"><b>Happy 20th Birthday! 🎂✨</b></p>
+            To my smartest friend and my biggest support system.<br><br>
+            Honestly, <b>I can't even imagine surviving life without you.</b> Thank you for being the person I can always lean on.<br><br>
+            I hope your day is filled with blue skies, endless matcha, and everything you love.<br>
+            <p style="text-align: right; margin-bottom:0; color: var(--matcha-green);"><b>— From your lucky friend 🎈</b></p>
+        </div>
+        <button class="btn-outline" onclick="location.reload()" style="margin-top:20px;">Replay</button>
+    </div>
+
+    <script>
+        let candles = [];
+        let canAddCandle = true;
+        const quotes = ["Study break? Nope!", "Matcha power! 🍵", "2006 was a great year.", "Stop overthinking it!", "You're doing great!", "Make a wish, genius!"];
+
+        function nextPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            if(id === 'page-loading') {
+                target.classList.add('running');
+                setTimeout(() => nextPage('page-final'), 5000);
+            }
+            if(id === 'page-final') startFloatingEffects();
+        }
+
+        function checkYear() {
+            if(document.getElementById('input-year').value === "2006") {
+                const msg = document.getElementById('error-msg');
+                msg.style.color = "var(--matcha-green)";
+                msg.innerText = "Correct! 13/05/2006 ✨";
+                setTimeout(() => nextPage('page-cake'), 1200);
+            } else {
+                document.getElementById('error-msg').innerText = "Try again, smarty pants!";
+            }
+        }
+
+        function moveNoBtn() {
+            const btn = document.getElementById('no-btn');
+            btn.style.position = 'absolute';
+            btn.style.left = Math.random() * 70 + 'vw';
+            btn.style.top = Math.random() * 70 + 'vh';
+        }
+
+        function addCandle(e) {
+            if (!canAddCandle) return;
+            const container = document.getElementById('cake-container');
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            if (y < 60 || y > 160) return;
+
+            const c = document.createElement('div');
+            c.className = 'candle';
+            c.style.left = (x - 4) + 'px';
+            c.style.top = (y - 35) + 'px';
+            
+            const f = document.createElement('div');
+            f.className = 'flame';
+            f.onclick = (ev) => {
+                ev.stopPropagation();
+                f.classList.remove('active');
+                if (candles.every(c => !c.classList.contains('active'))) setTimeout(() => nextPage('page-loading'), 800);
+            };
+
+            c.appendChild(f);
+            container.appendChild(c);
+            candles.push(f);
+            document.getElementById('btn-light').style.display = 'inline-block';
+            showBubble(quotes[Math.floor(Math.random()*quotes.length)]);
+        }
+
+        function showBubble(text) {
+            const b = document.getElementById('speech-bubble');
+            b.innerText = text; b.style.display = 'block';
+            b.style.left = '50%'; b.style.transform = 'translateX(-50%)';
+            setTimeout(() => b.style.display = 'none', 2000);
+        }
+
+        function startLighting() {
+            canAddCandle = false;
+            document.getElementById('btn-light').style.display = 'none';
+            document.getElementById('instr-text').innerText = "🔥 Blow into the mic to extinguish!";
+            candles.forEach((f, i) => setTimeout(() => f.classList.add('active'), i * 150));
+            initMic();
+        }
+
+        function initMic() {
+            navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const analyzer = ctx.createAnalyser();
+                const source = ctx.createMediaStreamSource(stream);
+                source.connect(analyzer);
+                const data = new Uint8Array(analyzer.frequencyBinCount);
+                function check() {
+                    analyzer.getByteFrequencyData(data);
+                    let vol = data.reduce((a, b) => a + b) / data.length;
+                    if (vol > 45) {
+                        candles.forEach(f => f.classList.remove('active'));
+                        setTimeout(() => nextPage('page-loading'), 1000);
+                    } else if (candles.some(f => f.classList.contains('active'))) requestAnimationFrame(check);
+                }
+                check();
+            }).catch(() => {});
+        }
+
+        function startFloatingEffects() {
+            const container = document.getElementById('emoji-container');
+            const emojis = ['💙', '🍵', '📚', '✨', '🎓'];
+            setInterval(() => {
+                const e = document.createElement('div');
+                e.className = 'floating-emoji';
+                e.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+                e.style.left = Math.random() * 100 + 'vw';
+                container.appendChild(e);
+                setTimeout(() => e.remove(), 4000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>
